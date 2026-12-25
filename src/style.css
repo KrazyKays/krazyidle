@@ -362,7 +362,7 @@ p { margin: 6px 0; }
 .shield svg { width: 100%; height: 100%; display: block; }
 .shield-body { fill: var(--c); transition: fill 0.35s ease; }
 .shield-part { fill: color-mix(in srgb, var(--c) 52%, #000); }
-.hd-charge { fill: var(--gold); --hd-field: var(--c); filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.45)); }
+.hd-charge { fill: var(--gold); filter: drop-shadow(0 1.5px 1.5px rgba(0, 0, 0, 0.45)); }
 .shield.pop .hd-charge { animation: emblemDrop 0.45s cubic-bezier(0.3, 1.5, 0.6, 1); transform-box: fill-box; transform-origin: center; }
 .crest-preview { width: 104px; height: 121px; margin: 6px auto 0; }
 .pick-charge { display: grid; place-items: center; padding: 5px; --c: var(--card2); }

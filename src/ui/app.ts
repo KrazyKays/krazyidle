@@ -1463,7 +1463,8 @@ export class App {
         stat('Événements 🥇', fmtInt(s.stats.eventsDone))),
       h('h3', { class: 'section-t danger' }, 'Zone dangereuse'),
       h('button', { class: 'btn btn-danger btn-sm', onclick: async () => { if (await confirmBox('Effacer définitivement ta lignée et recommencer ?', 'Tout effacer', true)) { m.close(); this.hooks.reset(); } } }, '🗑️ Réinitialiser la partie'),
-      h('p', { class: 'muted small center' }, `Échos de Lignée v${__APP_VERSION__} · `, h('a', { href: 'https://github.com/KrazyKays/krazyidle', target: '_blank', rel: 'noopener' }, 'Code source'))));
+      h('p', { class: 'muted small center' }, `Échos de Lignée v${__APP_VERSION__} · `, h('a', { href: 'https://github.com/KrazyKays/krazyidle', target: '_blank', rel: 'noopener' }, 'Code source')),
+      h('p', { class: 'muted small center' }, 'Symboles du blason : Lorc, Caro Asercion et Sparker, ', h('a', { href: 'https://game-icons.net', target: '_blank', rel: 'noopener' }, 'game-icons.net'), ' (', h('a', { href: 'https://creativecommons.org/licenses/by/3.0/', target: '_blank', rel: 'noopener' }, 'CC BY 3.0'), ')')));
   }
 
 }
