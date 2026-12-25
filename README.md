@@ -4,18 +4,19 @@
 
 🎮 **Jouer : https://krazykays.github.io/krazyidle/** (mobile et ordinateur, installable comme application)
 
-Tu fondes une lignée. Chaque héros ne vit que quelques dizaines de secondes, pendant lesquelles tu choisis ses activités. À sa mort, sa vie est rejouée en boucle par un **Écho** qui continue de produire pour toi. Génération après génération, les boucles s'accumulent, les dons se transmettent dans le sang, et le Domaine doit rester en équilibre.
+Tu fondes une lignée. Chaque héros ne vit qu'une minute environ, pendant laquelle tu choisis ses activités. À sa mort, sa vie est rejouée en boucle par un **Écho** qui continue de produire pour toi. Génération après génération, les Échos s'accumulent, les dons se transmettent dans le sang et la maison gagne ses titres.
 
 ## Fonctionnalités
 
-- 🌀 **Échos** : chaque vie enregistrée seconde par seconde est rejouée à l'infini.
-- 🧬 **Génétique dynastique** : 24 traits et 5 raretés, mutations, vocations qui montent de rang de génération en génération.
-- 🌳 **Écosystème vivant** : Flore, Gibier et Prédateurs (Lotka-Volterra). L'équilibre rapporte plus que la surexploitation.
-- 🌠 **Événements mondiaux** toutes les 4 h, identiques pour tous les joueurs, avec export vers l'agenda.
-- 🎲 **Destin du jour** : la même vie pour tout le monde et un score partageable **vérifiable par replay**.
-- 📜 **Chroniques** (fin de partie) : les vies marquantes reçoivent un surnom (34 à découvrir) qui renforce leur Écho.
+- ⏳ **Vie active** : quatre activités (Récolter, Commercer, Étudier, Méditer). Le héros vivant porte plus de la moitié de la production tant que tu joues.
+- 🌀 **Échos** : chaque vie, enregistrée seconde par seconde, est rejouée à l'infini, jusqu'à cinq à la fois.
+- 🧬 **Génétique dynastique** : 28 traits et 5 raretés, mutations, dons qui mûrissent, vocations qui montent de rang de génération en génération.
+- 🤝 **Compagnonnage** : un second métier dans la même vie forme l'une des six paires, qui augmente l'Héritage et renforce l'Écho.
+- 🌠 **Événements mondiaux** toutes les 4 h, identiques pour tous les joueurs, avec export vers l'agenda et Veillée des ancêtres.
+- 📜 **Chroniques** : les vies marquantes reçoivent un surnom (30 à découvrir) qui suit leur Écho ; 8 hauts faits de fin de partie.
 - 💍 **Alliances** : mariages avec les maisons du comté ou avec la lignée d'un ami, par simple code, sans serveur.
-- 👑 Arbre de Lignée (prestige), 7 bâtiments, Bazar céleste.
+- 🛡️ **Identité de la maison** : titres de famille, blason, devises et thèmes de couleur, gagnés en jouant.
+- 👑 Améliorations d'Héritage, 5 bâtiments, Bazar céleste.
 - 📱 PWA installable, jouable hors ligne, progression pendant l'absence, sauvegarde exportable.
 
 ## Développement

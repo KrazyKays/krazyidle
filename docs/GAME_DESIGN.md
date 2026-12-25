@@ -1,4 +1,4 @@
-# Échos de Lignée — Game Design Document (0.7.1)
+# Échos de Lignée — Game Design Document (0.7.2)
 
 > *« Chaque héros ne vit qu'un instant… mais rien ne se perd. »*
 
@@ -132,6 +132,7 @@ Pour cadrer la 0.1, on a simulé un conseil avec les rôles clés d'un studio. C
 | **0.6 (sortie)** | « La Maison » : Destin du jour mis en réserve et page Événements unique, Veillée des ancêtres, titres de famille, blason gagné (partitions, écartelé d'alliance, bordures, devises, timbres), thèmes de couleur, nouveautés du Codex sauvegardées, carte d'événement stable (`lab/CHANGELOG-EQUILIBRAGE.md`, UX-EVT 1 à VEILLEE). |
 | **0.7 (sortie)** | « La Vie active » : le héros vivant porte la production (Échos rejoués à 8 %, Mémoire du sang et Crypte plafonnées, Sanctuaire sans effet sur les Échos), consommation proportionnelle à la puissance, surnoms d'Écho sans effet sur la consommation (`lab/CHANGELOG-EQUILIBRAGE.md`, VIE-1 à 6). |
 | **0.7.1 (sortie)** | **Compagnonnage** (second métier 50 % + 30 %, six paires, Héritage ×1,3 ou ×1,2, Écho renforcé) : `lab/design/BACKLOG-compagnonnage.md`, `lab/CHANGELOG-EQUILIBRAGE.md` COMP-1 à 3. Chantier ouvert : Récolter, vocation AFK et dominante (`lab/design/CHANTIER-recolter.md`). |
+| **0.7.2 (sortie)** | Crypte ancestrale à 3 niveaux, soit 5 emplacements d'Écho (`lab/CHANGELOG-EQUILIBRAGE.md`, CRYPTE-3). |
 | 0.8 | **Ère** : un méta-prestige qui réinitialise bâtiments et Échos contre des « Reliques » (des Échos légendaires permanents). |
 | 0.9 | Classement en ligne optionnel (backend léger) : il faudra alors une vérification côté serveur. |
 | 1.0 | Notifications push ; titres, hauts faits et mini-jeux de fin de partie (places réservées : `lab/design/SEUILS-inventaire.md` § 5). |
