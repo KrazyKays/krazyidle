@@ -20,19 +20,21 @@ Tu fondes une lignée. Chaque héros ne vit que quelques dizaines de secondes, p
 
 ## Développement
 
-Node.js 24 ou plus récent.
+Node.js 22.12 ou plus récent (24 en CI).
 
 ```bash
-npm install
+npm ci
 npm run dev      # serveur de développement
 npm test         # tests unitaires, tests QA et de régression, bot d'équilibrage
+npm run lint     # oxlint
 npm run build    # build de production dans dist/
+npm run e2e      # smoke test Playwright (iPhone, Pixel, ordinateur)
 npm run sim -- --list                      # simulation : profils de joueurs disponibles
 npm run sim:guard -- <réf> <candidat>      # garde-fous d'équilibrage entre deux campagnes
 ```
 
-Parcours navigateur (Playwright) : `tests/qa/e2e/`. Outillage d'analyse et d'équilibrage : `lab/` (protocole dans `lab/PROTOCOLE.md`, historique dans `lab/CHANGELOG-EQUILIBRAGE.md`). Audits : `audits/`. Guide pour les sessions Claude et règles de travail : [`CLAUDE.md`](CLAUDE.md).
+Parcours navigateur détaillés, lancés à la main : `tests/qa/e2e/`. Outillage d'analyse et d'équilibrage : `lab/` (protocole dans `lab/PROTOCOLE.md`, historique dans `lab/CHANGELOG-EQUILIBRAGE.md`). Audits : `audits/`. Guide pour les agents et règles de travail : [`AGENTS.md`](AGENTS.md).
 
-Chaque push sur `main` déclenche `.github/workflows/deploy.yml` (tests, build, déploiement sur GitHub Pages).
+Chaque push sur `main` déclenche `.github/workflows/deploy.yml` (lint, tests, build, e2e, puis déploiement sur GitHub Pages) ; chaque PR passe les mêmes vérifications sans déployer.
 
 Conception détaillée et décisions du « conseil » de production : [`docs/GAME_DESIGN.md`](docs/GAME_DESIGN.md).
