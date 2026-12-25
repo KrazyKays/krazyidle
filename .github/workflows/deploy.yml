@@ -1,19 +1,22 @@
-name: Build, test & deploy to GitHub Pages
+name: Vérifications et déploiement
 
+# Sur une PR : vérifications seules (lint, tests, build, e2e), pour ne jamais merger un main cassé.
+# Sur main : vérifications puis déploiement.
 on:
   push:
     branches: [main]
   pull_request:
+    branches: [main]
   workflow_dispatch:
 
+# Droits minimaux partout ; seul le job de déploiement (jamais sur une PR) écrit sur Pages.
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
+# Un seul déploiement à la fois ; une PR relancée annule seulement sa propre vérification précédente.
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  group: ${{ github.event_name == 'pull_request' && format('pr-{0}', github.event.number) || 'pages' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   build:
@@ -22,13 +25,18 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
-          node-version: 24
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
+      - run: npm run lint
       - run: npm test
       - run: npm run build
-      - uses: actions/upload-pages-artifact@v5
-        if: github.event_name != 'pull_request'
+      - run: npx playwright install --with-deps chromium
+      - run: npm run e2e
+        env:
+          CI: 'true'
+      - if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v5
         with:
           path: dist
 
@@ -36,6 +44,9 @@ jobs:
     if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
     needs: build
     runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}

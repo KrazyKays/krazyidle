@@ -174,7 +174,7 @@ async function frozenThread(browser) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
   try {
     await journey(browser, 'mobile', { ...devices['iPhone 13'] });
     await journey(browser, 'desktop', { viewport: { width: 1440, height: 900 } });

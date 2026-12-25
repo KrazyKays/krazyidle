@@ -106,7 +106,7 @@ async function midGame(browser, ctxOpts, tag, file, label) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
   const mobile = { ...devices['iPhone 13'] };
   const desktop = { viewport: { width: 1440, height: 900 } };
   await newPlayer(browser, mobile, 'mobile');

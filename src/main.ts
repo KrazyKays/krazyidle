@@ -1,3 +1,4 @@
+import './ui/debug'; // en premier : écoute les erreurs dès le chargement
 import './style.css';
 import { OFFLINE_MIN_SEC, newRuntime, resumeLife, setActivity, simulateOffline, startLife, tick } from './engine/game';
 import { lifeWaitsForPlayer } from './ui/tuto';

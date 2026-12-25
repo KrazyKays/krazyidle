@@ -1443,3 +1443,23 @@ describe('COMP-3 — Compagnonnage dans le Codex (0.7.1)', () => {
     expect(codexFresh(s)).toEqual([]);
   });
 });
+
+describe('Service worker — origine partagée avec d\'autres jeux (krazykays.github.io)', () => {
+  test('l\'activation ne supprime que les anciens caches de ce jeu', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { runInNewContext } = await import('node:vm');
+    const handlers: Record<string, (e: { waitUntil: (p: Promise<unknown>) => void }) => void> = {};
+    const supprimes: string[] = [];
+    runInNewContext(readFileSync('public/sw.js', 'utf8'), {
+      self: { addEventListener: (n: string, f: never) => { handlers[n] = f; }, clients: { claim: () => {} } },
+      caches: {
+        keys: async () => ['echos-de-lignee-0.2.1', 'echos-de-lignee-0.1.0', 'autre-jeu-v1'],
+        delete: async (k: string) => { supprimes.push(k); },
+      },
+    });
+    let fin: Promise<unknown> = Promise.resolve();
+    handlers.activate({ waitUntil: (p) => { fin = p; } });
+    await fin;
+    expect(supprimes).toEqual(['echos-de-lignee-0.1.0']);
+  });
+});

@@ -1,10 +1,12 @@
 // Service worker : jeu jouable hors connexion.
-const CACHE = 'echos-de-lignee-0.2.1';
+// Origine partagée (krazykays.github.io) : ne supprimer que les caches de ce jeu, reconnus à ce préfixe.
+const PREFIX = 'echos-de-lignee-';
+const CACHE = PREFIX + '0.2.1';
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(['./', './index.html', './manifest.webmanifest', './icon.svg'])).then(() => self.skipWaiting()));
 });
 self.addEventListener('activate', (e) => {
-  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((keys) => Promise.all(keys.filter((k) => k.startsWith(PREFIX) && k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 self.addEventListener('fetch', (e) => {
   const req = e.request;

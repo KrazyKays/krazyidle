@@ -29,7 +29,7 @@ if (!s.life && !s.succession) startLife(s);
 const ref = structuredClone(s); simulateOffline(ref, newRuntime(), MIN * 60, T0 + MIN * 60_000);
 const expected = value(ref) - value(s);
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
 const ctx = await browser.newContext();
 const page = await ctx.newPage();
 await page.clock.install({ time: T0 });

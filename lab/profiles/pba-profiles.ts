@@ -364,7 +364,7 @@ P['opti-commerce'] = {
 P['sans-vocation-piege'] = {
   ...P['opti-fort'], id: 'sans-vocation-piege',
   desc: 'Opti-fort qui n\'entretient une vocation que si c\'est Commercer ou Cultiver (abandonne Étudier/Méditer) : mesure le coût du piège de vocation.',
-  activity: (s, c) => {
+  activity: (s) => {
     const life = s.life!;
     const v = s.hero.vocation?.act;
     if (v && (v === 'commercer' || v === 'cultiver') && life.timeIn[v] < life.dur * 0.5 && life.timeIn[v] + (life.dur - life.t) <= life.dur * 0.5 + 2) return feasible(s, v);

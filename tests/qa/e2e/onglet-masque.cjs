@@ -1,6 +1,6 @@
 // QA phase 2 — PBA-01 / QA-06 : production perdue quand le moteur ne tourne pas, onglet masqué ou fil gelé.
 // Prérequis : npm run build && npx vite preview --port 4173 --strictPort
-// Usage    : NODE_PATH=$(npm root -g) node tests/qa/e2e/onglet-masque.cjs [url] [secondes]
+// Usage    : node tests/qa/e2e/onglet-masque.cjs [url] [secondes]
 // Régression : tous les cas doivent afficher OK (temps de jeu rattrapé ≥ 90 % du temps réel écoulé).
 const { chromium } = require('playwright');
 
@@ -23,7 +23,7 @@ async function founded(ctx) {
 const snap = (page) => page.evaluate(() => ({ play: window.krazy.state.stats.playTime, last: window.krazy.state.lastTick, vis: document.visibilityState, now: Date.now() }));
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
   try {
     // Cas 1 : onglet masqué, > 30 s. Chromium sans écran garde la page « visible » même derrière un
     // autre onglet (vérifié : bringToFront ne change pas visibilityState) ; on émule donc ce que fait

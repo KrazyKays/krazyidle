@@ -1,6 +1,6 @@
 // QA — retours d'interface du 2026-11-17 (Playwright, Chromium). Exécuté à part, pas par `npm test`.
 // Prérequis : npm run build && npx vite preview --port 4173 --strictPort
-// Usage    : NODE_PATH=$(npm root -g) node tests/qa/e2e/retours-ui.cjs [url] [dossier-captures]
+// Usage    : node tests/qa/e2e/retours-ui.cjs [url] [dossier-captures]
 const { chromium, devices } = require('playwright');
 const fs = require('node:fs');
 const path = require('node:path');
@@ -120,6 +120,7 @@ async function destinPage(page, name) {
 }
 
 /** (En réserve) Destin du jour, Commande du comté : lignes de la commande, repères des médailles, fantôme du record (injecté). */
+// oxlint-disable-next-line no-unused-vars -- gardé pour une reprise éventuelle du Destin du jour (0.6)
 async function dailyGhost(page, name, withRecord) {
   await page.evaluate((withRecord) => {
     const s = window.krazy.state;
@@ -192,7 +193,7 @@ async function maisonSubs(page, name) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
   for (const [name, opts] of [['mobile', devices['Pixel 7']], ['ordinateur', { viewport: { width: 1440, height: 900 } }]]) {
     const ctx = await browser.newContext(opts);
     const page = await ctx.newPage();
