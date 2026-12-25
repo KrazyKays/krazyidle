@@ -35,7 +35,6 @@ let affutOn = 0, affutN = 0, affutToggles = 0;
 const evStats: Record<string, { n: number; tiers: number[] }> = {};
 let succN = 0, obvious = 0, top2gap: number[] = [];
 for (let seed = 1; seed <= seeds; seed++) {
-  let t = 0;
   const firsts: number[] = [0];
   const seen = new Set<string>();
   let lastOn: boolean | null = null;
@@ -45,7 +44,7 @@ for (let seed = 1; seed <= seeds; seed++) {
     ...base,
     id: 'instr',
     activity: (s, c) => {
-      t = c.t; lastState = s;
+      lastState = s;
       affutN++; if (s.hunt.on) affutOn++;
       if (lastOn !== null && lastOn !== s.hunt.on) affutToggles++;
       lastOn = s.hunt.on;

@@ -3,7 +3,7 @@
 import { spawn } from 'node:child_process';
 const LIN = { file: 'sim.ts', from: 'return Math.sqrt(Math.max(power, 0.01));', to: 'return Math.max(power, 0);' };
 const echo = (x, sanct = false) => ({ file: 'game.ts', from: "0.4 * (1 + 0.15 * up(s, 'memoire')) * (1 + 0.1 * bl(s, 'sanctuaire'))", to: `${x} * (1 + 0.15 * up(s, 'memoire'))${sanct ? " * (1 + 0.1 * bl(s, 'sanctuaire'))" : ''}` });
-const mem = (n, per = 0.15) => ({ file: 'data.ts', from: "base: 5, growth: 1.55 }", to: `base: 5, growth: 1.55, max: ${n} }` });
+const mem = (n) => ({ file: 'data.ts', from: "base: 5, growth: 1.55 }", to: `base: 5, growth: 1.55, max: ${n} }` });
 const crypte = (n) => ({ file: 'data.ts', from: "base: 12, growth: 2.6, max: 6", to: `base: 12, growth: 2.6, max: ${n}` });
 const CONS = 'ACT.commercer.consume.vivres=1.5;ACT.etudier.consume.or=1';
 export const V = {

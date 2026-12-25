@@ -77,7 +77,7 @@ describe('usure du sang', () => {
 
 describe('Échos', () => {
   it('la valeur d\'un Écho se mesure par seconde de boucle', () => {
-    expect(echoValueRate({ value: 600, acts: new Array(60).fill(0) })).toBe(10);
+    expect(echoValueRate({ value: 600, acts: Array.from({ length: 60 }, () => 0) })).toBe(10);
     expect(echoValueRate({ value: 600, acts: [] })).toBe(0);
   });
 });

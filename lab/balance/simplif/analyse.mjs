@@ -1,8 +1,7 @@
 // Comparaison d'une ou plusieurs campagnes candidates à une référence (mêmes graines), critères 1 à 3.
-//   node lab/balance/simplif/analyse.mjs <id-réf> <id-cand> [<id-cand> …] [--md]
+//   node lab/balance/simplif/analyse.mjs <id-réf> <id-cand> [<id-cand> …]
 import { readFileSync } from 'node:fs';
 const args = process.argv.slice(2).filter((a) => !a.startsWith('--'));
-const md = process.argv.includes('--md');
 const load = (id) => readFileSync(`lab/results/${id}/runs.jsonl`, 'utf8').trim().split('\n').map((l) => JSON.parse(l));
 const by = (runs) => { const o = {}; for (const r of runs) (o[r.profile] ??= new Map()).set(r.seed, r); return o; };
 const mean = (xs) => xs.reduce((a, b) => a + b, 0) / xs.length;

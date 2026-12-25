@@ -8,3 +8,9 @@ dist
 lab/**/*.jsonl
 # Captures du parcours e2e, réécrites à chaque lancement de tests/qa/e2e/*.cjs
 tests/qa/e2e/captures/
+# Playwright (npm run e2e)
+test-results/
+playwright-report/
+blob-report/
+.env*
+.claude/settings.local.json

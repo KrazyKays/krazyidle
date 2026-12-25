@@ -177,7 +177,7 @@ function extraEpithets() {
     return [esc(pr), String(n), ...[...ids].map((k) => (n ? pc((tot[k] ?? 0) / n) : '—'))];
   });
   const rows2 = Object.entries(by).map(([pr, es]) => [esc(pr), f(desc(es.map((e) => e.echoShareOnline)).mean, 3), f(desc(es.map((e) => e.echoShareAll)).mean, 3), pc(desc(es.map((e) => e.offlineShareOfValue)).mean), f(desc(es.map((e) => e.harmonyMin)).mean, 3), f(desc(es.map((e) => e.harmonyMinAt / 60)).p50, 0), f(desc(es.map((e) => e.harmonyMinAfter30)).mean, 3), f(desc(es.map((e) => e.harmonyP05)).mean, 3)]);
-  return `<h3>Surnoms attribués, par identifiant (C404, collecteur additionnel)</h3>${table(['profil', 'vies surnommées', ...[...ids]], rows, 'num small')}
+  return `<h3>Surnoms attribués, par identifiant (C404, collecteur additionnel)</h3>${table(['profil', 'vies surnommées', ...ids], rows, 'num small')}
   <h3>KPI corrigés (C404)</h3><p class="sub">Part des Échos mesurée aussi hors ligne ; Harmonie minimale hors première demi-heure et p05 pondéré dans le temps.</p>
   ${table(['profil', 'part Échos (runner)', 'part Échos (avec hors ligne)', 'valeur produite hors ligne', 'harmonyMin', 'instant du min. p50 (min)', 'min. après 30 min', 'Harmonie p05'], rows2, 'num')}`;
 }

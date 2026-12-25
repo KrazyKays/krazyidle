@@ -108,7 +108,7 @@ export function runExtra(o: ExtraOpts): Extra {
   for (const a of s.ancestors) if (a.epithet) epithetById[a.epithet] = (epithetById[a.epithet] ?? 0) + 1;
   const dom: Record<string, number> = Object.fromEntries(ACTS.map((a) => [a, 0]));
   for (const e of s.echoes) {
-    const cnt = new Array(ACTS.length).fill(0);
+    const cnt = Array.from({ length: ACTS.length }, () => 0);
     for (const x of e.acts) if (x >= 0) cnt[x]++;
     dom[ACTS[cnt.indexOf(Math.max(...cnt))]]++;
   }

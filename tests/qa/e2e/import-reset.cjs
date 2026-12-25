@@ -26,7 +26,7 @@ async function founded(browser, houseName) {
 }
 
 (async () => {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CLAUDE_CODE_REMOTE === 'true' ? '/opt/pw-browsers/chromium' : undefined });
   try {
     // 1. Appareil A : exporter
     const A = await founded(browser, 'Exportval');

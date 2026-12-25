@@ -47,7 +47,7 @@ export function pearson(x: number[], y: number[]): number {
 
 const ranks = (x: number[]) => {
   const idx = x.map((v, i) => [v, i] as const).sort((a, b) => a[0] - b[0]);
-  const r = new Array(x.length);
+  const r = Array.from<number>({ length: x.length });
   for (let i = 0; i < idx.length;) {
     let j = i; while (j + 1 < idx.length && idx[j + 1][0] === idx[i][0]) j++;
     for (let k = i; k <= j; k++) r[idx[k][1]] = (i + j) / 2 + 1;
