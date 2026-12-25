@@ -59,6 +59,8 @@ export interface ShieldOpts {
 export function shieldSvg(crest: string, partition = 'plein', opts: ShieldOpts = {}): string {
   const id = `hd${++uid}`;
   const q = opts.quarter;
+  // La couleur vient de la sauvegarde (import possible) et ce texte finit dans innerHTML : rien d'autre qu'un #rrggbb.
+  const qColor = q && /^#[0-9a-f]{6}$/i.test(q.color) ? q.color : 'var(--c)';
   const part = q ? '' : PARTITION[partition]?.path;
   const border = opts.border !== false;
   const charges = opts.charge === false ? ''
@@ -69,7 +71,7 @@ export function shieldSvg(crest: string, partition = 'plein', opts: ShieldOpts =
     + `<linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".3"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient></defs>`
     + `<path class="shield-body" d="${S}"/>`
     + (part ? `<path class="shield-part" clip-path="url(#${id}c)" d="${part}"/>` : '')
-    + (q ? `<path clip-path="url(#${id}c)" fill="${q.color}" d="M60 0H120V70H60ZM0 70H60V140H0Z"/>` : '')
+    + (q ? `<path clip-path="url(#${id}c)" fill="${qColor}" d="M60 0H120V70H60ZM0 70H60V140H0Z"/>` : '')
     + (opts.bordure ? `<path d="${S}" fill="none" stroke="${opts.bordure}" stroke-width="${border ? 22 : 26}" clip-path="url(#${id}c)"/>` : '')
     + `<path d="${S}" fill="url(#${id}g)"/>`
     + (border ? `<path d="M60 13 L103 24 V64 C103 96 83 115 60 126 C37 115 17 96 17 64 V24 Z" fill="none" stroke="rgba(255,231,166,.5)" stroke-width="1.5"/><path d="${S}" fill="none" stroke="#f2c45a" stroke-width="5"/>` : `<path d="${S}" fill="none" stroke="#f2c45a" stroke-width="7"/>`)
