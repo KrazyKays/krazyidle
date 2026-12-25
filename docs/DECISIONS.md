@@ -8,3 +8,4 @@ Une ligne par décision non triviale : `AAAA-MM-JJ — décision — raison`. Le
 - 2026-12-25 — oxlint au lieu d'ESLint, sans Prettier — typescript-eslint n'accepte pas TypeScript 7 ; un formateur réécrirait 45 fichiers sans bénéfice pour le jeu.
 - 2026-12-25 — `docs/GAME_DESIGN.md` reste le GDD (pas de `docs/GDD.md`) — tests, hook d'audit et agents s'y réfèrent.
 - 2026-12-25 — Le service worker ne supprime que les caches `echos-de-lignee-*` — l'origine krazykays.github.io est partagée avec d'autres jeux.
+- 2026-12-25 — Symboles du blason repris de game-icons.net (CC BY 3.0), choisis un à un par le propriétaire sur planche ; Croissant d'origine gardé — les dessins maison ne plaisaient pas ; crédit obligatoire dans les Paramètres, clés emoji inchangées pour les sauvegardes et les codes.

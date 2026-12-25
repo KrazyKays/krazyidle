@@ -5,7 +5,7 @@ Jeu web statique (dépôt `krazyidle`), développé et déployé **uniquement pa
 ## 1. Vision du jeu
 - Idle game dynastique (PWA). Vision, mécaniques et feuille de route → **`docs/GAME_DESIGN.md`** (source de vérité game design), complété avec le propriétaire via `/grilling`. Le garder en accord avec le code (chiffres mesurés, pas supposés).
 - Toute nouvelle mécanique doit servir la boucle principale. En cas de doute : `/prototype` jouable sur téléphone, puis itération.
-- Contenu 100 % original (pas de reprise de noms, personnages, assets ou niveaux de jeux existants).
+- Contenu 100 % original (pas de reprise de noms, personnages, assets ou niveaux de jeux existants). Un dessin sous licence libre est permis s'il est crédité dans les Paramètres (blason : `src/ui/charges.ts`, game-icons.net, CC BY 3.0).
 - **Le propriétaire** est développeur : vocabulaire technique bienvenu (sans remplissage). Mais il ne code pas sur ce projet : ne jamais lui demander de modifier du code, de lancer une commande ou d'aller sur GitHub ; les agents décident de l'implémentation et lui soumettent les choix de jeu et les arbitrages qui ont un vrai impact.
 - **Mobile d'abord** : le seul testeur est le propriétaire du dépôt, surtout sur téléphone (portrait). L'ordinateur doit marcher aussi, mais l'arbitrage se fait en faveur du mobile.
 
