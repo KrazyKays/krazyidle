@@ -5,8 +5,8 @@
 // Déroulé : la première vie démarre en pause (1. choisir une activité), on bâtit des Champs
 // (2. emplacement des achats), Commercer apparaît (3. il mange des Vivres), la vie s'enregistre
 // (4. promesse de l'Écho), le héros meurt (5. la lignée continue), puis l'ancêtre rejoue sa vie
-// (6. preuve de l'Écho, et c'est alors seulement que la pause a un sens). Héritage et Vocation
-// restent des astuces ordinaires, hors du tuto.
+// (6. preuve de l'Écho). Pause, Héritage et Vocation restent des astuces ordinaires, hors du tuto.
+// Une bulle ignorée se ferme d'elle-même après une vie entière, pour laisser la place aux suivantes (PREM-2).
 
 import { acc } from '../engine/data';
 import { isPaused, resumeLife } from '../engine/game';
@@ -40,14 +40,14 @@ const HINTS: HintDef[] = [
     id: 'start', tuto: true,
     when: (s) => s.hero.gen === 1 && !!s.life,
     done: (s) => !!s.life?.act,
-    text: (s) => `Bienvenue dans la Maison ${s.lineage.name} ! Que doit faire ${s.hero.name} ? Touche Récolter pour commencer : son temps ne s'écoule que lorsqu'${acc(s.hero, 'il', 'elle')} agit.`,
+    text: (s) => `Que doit faire ${s.hero.name} ? Touche Récolter : son temps ne s'écoule que lorsqu'${acc(s.hero, 'il', 'elle')} agit.`,
     halo: () => ['.act[data-act="cultiver"]'],
   },
   {
     id: 'death', tuto: true,
     when: (s) => s.hero.gen === 1 && !s.life,
     done: (s) => s.hero.gen >= 2,
-    text: (s) => `C'est dans l'ordre des choses : la vie de ${s.hero.name} s'achève, mais ta lignée continue. Choisis la relève : chaque enfant hérite d'une part de ses dons.`,
+    text: () => 'Ta lignée continue. Choisis la relève : chaque enfant hérite d\'une part des dons de son parent.',
     halo: () => ['.death-card .btn-primary'],
   },
   {
@@ -56,8 +56,9 @@ const HINTS: HintDef[] = [
     text: (s, layout) => {
       const last = s.ancestors[s.ancestors.length - 1];
       const where = layout === 'three' ? 'colonne des Échos' : 'Mémoire › Échos';
-      const who = last ? `${last.name} est ${acc(last, 'devenu', 'devenue')} un Écho : ${acc(last, 'il', 'elle')} rejoue sa vie en boucle et produit pour toi (${where}).` : `Ton ancêtre rejoue sa vie en boucle et produit pour toi (${where}).`;
-      return `${who} C'est là que la pause prend son sens : reclique sur l'activité en cours (ou ⏸️), ${s.hero.name} attend et tes Échos continuent de produire.`;
+      return last
+        ? `${last.name} est ${acc(last, 'devenu', 'devenue')} un Écho : ${acc(last, 'il', 'elle')} rejoue sa vie et produit pour toi (${where}).`
+        : `Ton ancêtre rejoue sa vie et produit pour toi (${where}).`;
     },
     halo: () => ['.tab[data-tab="memoire"]:not(.active)', '.echo-card'],
   },
@@ -65,38 +66,38 @@ const HINTS: HintDef[] = [
     id: 'build', tuto: true,
     when: (s) => s.res.vivres >= 25 && Object.keys(s.buildings).length === 0,
     done: (s) => Object.keys(s.buildings).length > 0,
-    text: (_s, layout) => `Tu as 25 Vivres : bâtis des Champs (${layout === 'mobile' ? 'onglet 🔨 Améliorer, en bas' : 'onglet 🔨 Améliorer'}). Les bâtiments renforcent la vie en cours et tous tes Échos.`,
+    text: () => 'Bâtis des Champs dans 🔨 Améliorer : tu récolteras plus vite, pour toujours.',
     halo: () => ['.tab[data-tab="ameliorer"]:not(.active)', '.subtab[data-sub="batiments"]:not(.active)', '.build[data-bld="champs"] .btn-primary'],
   },
   {
     id: 'commerce', tuto: true,
     when: (s) => s.unlocked.includes('commercer') && !!s.life,
     done: (s) => s.life?.act === 'commercer',
-    text: () => 'Nouvelle activité : Commercer rapporte de l\'Or, mais consomme des Vivres. Garde un œil sur ta réserve.',
+    text: () => 'Commercer rapporte de l\'Or, mais consomme des Vivres.',
     halo: () => ['.act[data-act="commercer"]'],
   },
   {
     id: 'echo', tuto: true,
     when: (s) => s.hero.gen === 1 && !!s.life && s.life.t > 30,
-    text: () => 'Chaque seconde de cette vie est enregistrée. À sa mort, elle deviendra un Écho qui rejouera tes choix en boucle, pour toujours.',
+    text: () => 'Cette vie s\'enregistre : à sa mort, un Écho rejouera tes choix pour toujours.',
     halo: () => ['.rec'],
   },
   {
     // Sans Écho, la pause fige tout : l'astuce n'a de sens qu'une fois le premier Écho en place.
     id: 'pause', tuto: false,
     when: (s) => s.hero.gen <= 3 && s.echoes.length > 0 && isPaused(s),
-    text: (s) => `Vie en pause : ${s.hero.name} attend, tes Échos continuent de produire. Rien ne presse, mais ta lignée avance moins vite : on peut construire sans mettre en pause.`,
+    text: (s) => `Vie en pause : tes Échos produisent encore, mais ${s.hero.name} attend. On peut construire sans mettre en pause.`,
   },
   {
     id: 'legacy', tuto: false,
     when: (s) => s.legacy >= 3 && Object.keys(s.upgrades).length === 0,
-    text: () => 'Tu as de l\'Héritage ⚜️ ! Dépense-le dans Améliorer › Héritage pour des bonus permanents.',
+    text: () => 'Dépense ton Héritage ⚜️ dans Améliorer › Héritage : ses bonus sont permanents.',
     halo: () => ['.tab[data-tab="ameliorer"]:not(.active)', '.subtab[data-sub="heritage"]:not(.active)'],
   },
   {
     id: 'voc', tuto: false,
     when: (s) => s.hero.gen >= 2 && s.hero.gen <= 4 && !!s.hero.vocation,
-    text: (s) => `${s.hero.name} a hérité d'une Vocation : consacre au moins la moitié de sa vie à la même activité pour la faire monter de rang. La jauge sous le sablier te dit où tu en es.`,
+    text: (s) => `${s.hero.name} a hérité d'une Vocation : passe la moitié de sa vie à cette activité pour gagner un rang (jauge sous le sablier).`,
   },
 ];
 
@@ -115,6 +116,17 @@ export function currentHint(s: GameState, layout: Layout): Hint | null {
     return { id: d.id, text: d.text(s, layout), halo: d.halo?.(s, layout) ?? [], tuto: d.tuto };
   }
   return null;
+}
+
+/**
+ * Ferme la bulle affichée si le joueur l'ignore depuis une vie entière. `shown` retient la génération où chaque
+ * bulle est apparue (en mémoire : après un rechargement, elle a droit à une nouvelle vie).
+ */
+export function expireHint(s: GameState, layout: Layout, shown: Record<string, number>): void {
+  const id = currentHint(s, layout)?.id;
+  if (!id) return;
+  shown[id] ??= s.hero.gen;
+  if (s.hero.gen >= shown[id] + 2) dismissHint(s, id);
 }
 
 export function dismissHint(s: GameState, id: string): void {

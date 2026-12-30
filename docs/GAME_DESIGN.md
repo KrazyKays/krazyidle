@@ -1,4 +1,4 @@
-# Échos de Lignée — Game Design Document (0.7.4)
+# Échos de Lignée — Game Design Document (0.7.5)
 
 > *« Chaque héros ne vit qu'un instant… mais rien ne se perd. »*
 
@@ -34,8 +34,10 @@ Pour cadrer la 0.1, on a simulé un conseil avec les rôles clés d'un studio. C
   3. Commercer débloqué : il rapporte de l'Or mais consomme des Vivres ;
   4. après 30 s de vie : l'enregistrement de l'Écho (halo sur la frise) ;
   5. la mort : la lignée continue, halo sur « Choisir la relève » ;
-  6. génération 2 : l'ancêtre devenu Écho produit (halo sur l'Écho) ; c'est seulement là qu'on explique la pause, car en génération 1, sans Écho, elle fige tout. L'astuce « pause » ne s'affiche plus avant le premier Écho, et le bandeau de pause ne promet plus d'Échos qui n'existent pas.
+  6. génération 2 : l'ancêtre devenu Écho produit (halo sur l'Écho) ; la pause n'est expliquée que par sa propre astuce, quand le joueur met en pause (0.7.5). L'astuce « pause » ne s'affiche plus avant le premier Écho, et le bandeau de pause ne promet plus d'Échos qui n'existent pas.
   Héritage et Vocation restent des astuces ordinaires, hors tuto.
+  **Premières minutes (0.7.5)** : une idée par bulle ; si la bulle couvre l'élément qu'elle désigne (petit écran), la page défile pour le dégager ; une bulle ignorée pendant une vie entière se ferme d'elle-même et laisse passer la suivante (« Commercer » cachait l'astuce de l'Héritage pendant toute une session).
+- **Prochain objectif (0.7.5)** : à partir de la génération 2, la ligne de titre des activités affiche un but et son avancement (« 💍 Alliances 18/45 ⚜️ »), un toucher y mène. Ordre : première amélioration d'Héritage, puis Alliances, Chroniques, Compagnonnage, puis le titre de famille suivant (`src/ui/objectif.ts`).
 - La **succession n'est pas bloquante** : à la mort, un bandeau « Succession en attente » apparaît et les Échos continuent de boucler jusqu'à ce que le joueur choisisse l'héritier.
 - Le Destin du jour reste en **temps réel**, sans pause : le chrono démarre à la première activité, puis ne s'arrête plus ; la partie s'arrête à la livraison de la commande.
 - Les compétences montent de niveau pendant la vie (XP ×1.3 par niveau) et repartent de zéro à la génération suivante.
@@ -67,7 +69,7 @@ Pour cadrer la 0.1, on a simulé un conseil avec les rôles clés d'un studio. C
 - **Prénoms** : 80 prénoms d'époque (40 féminins, 40 masculins), tirés par un aléa à part qui ne touche pas la génétique ; le genre se déduit du prénom à la naissance. Le héros du Destin du jour reste tiré parmi les 40 prénoms de la 0.2.2, pour porter le même prénom chez tous les joueurs.
 - **Numérotation dynastique** : quand un prénom revient parmi les chefs de la lignée, il prend son rang (« Jehan III le Juste ») ; le premier du nom devient « Ier » / « Ire » dès qu'un second le porte, et un héritier montre le rang qu'il prendrait.
 - *Secret* : dans une maison nommée **Joestar**, un enfant par génération porte le prénom du JoJo de sa génération (Jonathan, Joseph, Jotaro, Josuke, Giorno, Jolyne, Johnny, Josuke, Jodio, puis le cycle reprend), marqué d'une étoile ⭐. Purement cosmétique.
-- L'**Héritage ⚜️**, gagné à chaque mort (⌊∛(valeur/20) × √(durée / durée normale de la lignée)⌋ : une vie allongée par ses traits rapporte davantage, les bonus communs et Temps suspendu ne comptent pas), se dépense dans un arbre permanent de 12 améliorations (dont Alliances, Chroniques et Compagnonnage, signalées « ✨ Nouvelle fonctionnalité » ; leur prix figure sur le bouton, sans jauge d'épargne).
+- L'**Héritage ⚜️**, gagné à chaque mort (⌊∛(valeur/20) × √(durée / durée normale de la lignée)⌋ : une vie allongée par ses traits rapporte davantage, les bonus communs et Temps suspendu ne comptent pas), se dépense dans un arbre permanent de 12 améliorations (dont Alliances, Chroniques et Compagnonnage, signalées « ✨ Nouvelle fonctionnalité » ; leur prix figure sur le bouton ; depuis la 0.7.5, la prochaine à débloquer est l'objectif affiché dans la Vie).
 
 ### 2.4 La Mémoire de la maison (0.5, à la place du Domaine)
 - **Plus de Domaine depuis la 0.5** (SIMPLIF-2). Flore, Gibier, Harmonie (×0,7 à ×1,3), pression des Échos, Garde forestier et consignes de Récolter (Semer, Équilibre, Battue) sont retirés. Raison mesurée [SIMULÉ] : les Échos font environ 89 % de la production, si bien que piloter les consignes rapportait +2,8 % à un joueur expérimenté pour un piège à −76 % (une Battue oubliée), et le Domaine récompensait la surexploitation (P12 : Harmonie corrélée négativement à la valeur, jusqu'à −0,63). La complexité ajoutée désormais doit agir sur la **lignée** (traits, surnoms, Échos, hauts faits), pas sur la production immédiate.
@@ -135,6 +137,7 @@ Pour cadrer la 0.1, on a simulé un conseil avec les rôles clés d'un studio. C
 | **0.7.2 (sortie)** | Crypte ancestrale à 3 niveaux, soit 5 emplacements d'Écho (`lab/CHANGELOG-EQUILIBRAGE.md`, CRYPTE-3). |
 | **0.7.3 (sortie)** | Onze des douze symboles du blason redessinés (le Croissant reste) ; la Patte d'ours devient l'Ours. |
 | **0.7.4 (sortie)** | Mise en page stable sur téléphone et tablette : la page garde sa largeur en pause et dans chaque onglet, l'âge reste sur une ligne. Aucun changement de règle. |
+| **0.7.5 (sortie)** | « Premières minutes » : bulles plus courtes, qui ne cachent plus leur cible et se ferment seules ; prochain objectif affiché dans la Vie. Aucun changement de règle. |
 | 0.8 | **Ère** : un méta-prestige qui réinitialise bâtiments et Échos contre des « Reliques » (des Échos légendaires permanents). |
 | 0.9 | Classement en ligne optionnel (backend léger) : il faudra alors une vérification côté serveur. |
 | 1.0 | Notifications push ; titres, hauts faits et mini-jeux de fin de partie (places réservées : `lab/design/SEUILS-inventaire.md` § 5). |

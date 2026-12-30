@@ -1217,7 +1217,7 @@ describe('TUTO-1 — tutoriel de la première partie (0.6)', () => {
     const p = currentHint(s, 'three')!;
     expect(p.id).toBe('echo2');
     expect(p.text).toContain('colonne des Échos');
-    expect(p.text).toContain('pause');
+    expect(p.text).not.toContain('pause'); // PREM-2 : une seule idée par bulle, la pause a son astuce
     expect(currentHint(s, 'mobile')!.text).toContain('Mémoire › Échos');
   });
 
@@ -1461,5 +1461,47 @@ describe('Service worker — origine partagée avec d\'autres jeux (krazykays.gi
     handlers.activate({ waitUntil: (p) => { fin = p; } });
     await fin;
     expect(supprimes).toEqual(['echos-de-lignee-0.1.0']);
+  });
+});
+
+describe('PREM — premières minutes (0.7.5)', () => {
+  test('PREM-2 : une bulle ignorée se ferme après une vie entière et laisse passer la suivante', async () => {
+    const { currentHint, expireHint } = await import('../../src/ui/tuto');
+    const s = newGame(0, 4);
+    startLife(s);
+    for (const f of ['started', 'hint_start', 'hint_death', 'hint_echo2']) s.flags[f] = true;
+    s.unlocked.push('commercer');
+    s.buildings.champs = 1;
+    s.legacy = 4;
+    const shown: Record<string, number> = {};
+    for (const gen of [1, 2]) {
+      s.hero.gen = gen;
+      expireHint(s, 'mobile', shown);
+      expect(currentHint(s, 'mobile')?.id, `génération ${gen}`).toBe('commerce');
+    }
+    s.hero.gen = 3;
+    expireHint(s, 'mobile', shown);
+    expect(s.flags.hint_commerce).toBe(true);
+    expect(currentHint(s, 'mobile')?.id).toBe('legacy');
+  });
+
+  test('PREM-3 : l\'objectif va de la première amélioration aux mécaniques, puis au titre de famille', async () => {
+    const { nextGoal } = await import('../../src/ui/objectif');
+    const s = newGame(0, 4);
+    expect(nextGoal(s)).toBeNull(); // génération 1 : le tutoriel guide
+    s.ancestors.push({} as never);
+    s.hero.gen = 2;
+    s.legacy = 2;
+    expect(nextGoal(s)).toMatchObject({ name: 'Prospérité', have: 2, need: 3, sub: 'heritage' });
+    s.upgrades.longevite = 1;
+    expect(nextGoal(s)).toMatchObject({ name: 'Alliances', need: 45 });
+    s.upgrades.alliances = 1;
+    expect(nextGoal(s)).toMatchObject({ name: 'Chroniques', need: 90 });
+    s.upgrades.chroniques = 1;
+    expect(nextGoal(s)).toMatchObject({ name: 'Compagnonnage', need: 120 });
+    s.upgrades.compagnonnage = 1;
+    expect(nextGoal(s)).toMatchObject({ name: 'Seigneurie', have: 2, need: 20, unit: 'génération', sub: 'lignee' });
+    s.hero.gen = 60;
+    expect(nextGoal(s)).toMatchObject({ name: 'Baronnie', have: 0, need: 3, unit: 'surnoms découverts' });
   });
 });

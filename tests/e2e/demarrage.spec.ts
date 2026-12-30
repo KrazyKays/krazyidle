@@ -79,3 +79,25 @@ test('la page garde la même largeur en jeu, en pause et dans chaque onglet', as
     await verifier(`onglet ${await onglet.getAttribute('data-tab')}`);
   }
 });
+
+test('la bulle du tutoriel ne couvre jamais le bouton qu\'elle désigne, même sur un écran bas', async ({ page }) => {
+  // Safari avec ses barres : 659 px de haut sur iPhone 15, où Récolter était entièrement caché.
+  const { width } = page.viewportSize()!;
+  await page.setViewportSize({ width, height: Math.min(page.viewportSize()!.height, 600) });
+  await fonder(page);
+  const degage = (cible: string) => expect.poll(() => page.evaluate((c) => {
+    const r = document.querySelector(c)!.getBoundingClientRect();
+    return [0.05, 0.5, 0.95].every((y) => [0.1, 0.5, 0.9].every((x) => !!document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)?.closest(c)));
+  }, cible), cible).toBe(true);
+  await expect(page.locator('.hint')).toContainText('Touche Récolter');
+  await degage('.act[data-act="cultiver"]');
+  await page.click('.act[data-act="cultiver"]');
+  await page.evaluate(() => {
+    const s = (window as unknown as { krazy: { state: { flags: Record<string, boolean>; unlocked: string[] } } }).krazy.state;
+    s.flags.hint_build = true;
+    s.unlocked.push('commercer');
+    window.scrollTo(0, 0);
+  });
+  await expect(page.locator('.hint')).toContainText('Commercer rapporte');
+  await degage('.act[data-act="commercer"]');
+});

@@ -24,7 +24,8 @@ import { alliancesSection, codexSection, compBadge, epithetBadge, openAcceptProp
 import { eventGoalLine } from './eventview';
 import { codexFresh, codexKeys, markCodexSeen } from '../engine/codex';
 import { VEILLEE_MAX, VEILLEE_STEP_MIN, answerVeillee, observeVeillee, veilleeIndex, veilleeScene, veilleeSlots } from '../engine/veillee';
-import { currentHint, dismissHint, skipTuto, tutoAutoDone, type Hint } from './tuto';
+import { nextGoal } from './objectif';
+import { currentHint, dismissHint, expireHint, skipTuto, tutoAutoDone, type Hint } from './tuto';
 import { SUB_TAB, SeenBadges, TABS, affordableKeys, bazarUnlocked, normSub, normTab, subBarPlace, subsShown, tabsShown, type Layout, type Sub, type Tab } from './nav';
 
 const ANCESTORS_SHOWN = 12;
@@ -66,6 +67,10 @@ export class App {
   elMain!: HTMLElement;
   sigTop = '';
   sigLife = '';
+  /** génération où chaque bulle est apparue (voir expireHint) */
+  hintShown: Record<string, number> = {};
+  /** bulle et mise en page pour lesquelles la cible a déjà été dégagée */
+  hintCleared = '';
   sigTab = '';
   elTop!: HTMLElement;
   elLife!: HTMLElement;
@@ -162,6 +167,7 @@ export class App {
     this.renderNav();
     this.applyTabVisibility();
     this.sigTab = '';
+    this.hintCleared = '';
     // Rendu immédiat : la barre des sous-onglets du bas change sous le pouce, sans attendre l'image suivante.
     if (!this.elTab.hidden) { this.sigTab = this.sigTabNow(); this.renderTabPanel(); }
     if (this.desktop) this.elTab.scrollTop = 0; else window.scrollTo({ top: 0 });
@@ -380,11 +386,38 @@ export class App {
   /** Halo du tuto : entoure les éléments que désigne la bulle en cours (TUTO-1). */
   applyHalo() {
     tutoAutoDone(this.s);
+    expireHint(this.s, this.layout, this.hintShown);
     const want = this.hint()?.halo ?? [];
     const key = want.join(',');
     const on = key ? new Set(document.querySelectorAll(key)) : new Set<Element>();
     for (const el of Array.from(document.querySelectorAll('.tuto-halo'))) if (!on.has(el)) el.classList.remove('tuto-halo');
     for (const el of on) el.classList.add('tuto-halo');
+    this.clearHintTarget();
+  }
+
+  /** Sur un petit écran, la bulle collée en bas couvrait le bouton qu'elle désigne : on fait défiler jusqu'à le dégager (PREM-1). */
+  clearHintTarget() {
+    const bubble = this.elLife.querySelector('.hint'), target = this.elLife.querySelector<HTMLElement>('.tuto-halo');
+    if (!bubble || !target || this.elLife.hidden) return;
+    // Une fois par bulle et par mise en page (la barre du haut change de hauteur) : le joueur reste libre de défiler.
+    const key = [this.hint()?.id, this.elTop.offsetHeight, target.offsetTop].join('|');
+    if (key === this.hintCleared) return;
+    this.hintCleared = key;
+    const top = bubble.getBoundingClientRect().top;
+    if (target.getBoundingClientRect().bottom <= top) return;
+    target.style.scrollMarginBottom = `${innerHeight - top + 16}px`; // 16 : halo et glissement d'apparition
+    target.scrollIntoView({ block: 'nearest', behavior: this.s.settings.reducedMotion ? 'auto' : 'smooth' });
+  }
+
+  /** Prochain objectif, dans la ligne de titre des activités : il ne prend aucune hauteur. */
+  goalEl(b: Binder): HTMLElement {
+    const el = b.text(h('button', { class: 'goal', onclick: () => { const g = nextGoal(this.s); if (g) this.setTab(g.sub); } }), () => {
+      const g = nextGoal(this.s);
+      return g ? `${g.icon} ${g.name} ${fmt(Math.min(g.have, g.need), 0)}/${g.need}\u00a0${g.unit}` : '';
+    });
+    b.cls(el, 'ready', () => { const g = nextGoal(this.s); return !!g && g.have >= g.need; });
+    b.add(() => { el.hidden = !nextGoal(this.s); });
+    return el;
   }
 
   renderLife() {
@@ -454,7 +487,8 @@ export class App {
       const a = s.life?.act;
       return a ? `${ACT[a].icon} ${ACT[a].name} : ${ACT[a].desc}` : s.life && s.life.t === 0 ? 'Touche une activité pour commencer sa vie.' : 'Touche une activité pour reprendre la vie.';
     });
-    parts.push(h('h3', { class: 'section-t' }, 'Activités', h('span', { class: 'muted small' }, this.desktop ? ' — touches 1 à 5' : '')), grid, desc);
+    parts.push(h('div', { class: 'acts-head' },
+      h('h3', { class: 'section-t' }, 'Activités'), this.goalEl(b)), grid, desc);
     if (notice && (this.desktop || noticeBelow)) parts.push(notice);
     this.elLife.replaceChildren(...parts);
   }
