@@ -86,9 +86,11 @@ test('la bulle du tutoriel ne couvre jamais le bouton qu\'elle désigne, même s
   await page.setViewportSize({ width, height: Math.min(page.viewportSize()!.height, 600) });
   await fonder(page);
   const degage = (cible: string) => expect.poll(() => page.evaluate((c) => {
-    const r = document.querySelector(c)!.getBoundingClientRect();
-    return [0.05, 0.5, 0.95].every((y) => [0.1, 0.5, 0.9].every((x) => !!document.elementFromPoint(r.x + r.width * x, r.y + r.height * y)?.closest(c)));
-  }, cible), cible).toBe(true);
+    const r = document.querySelector(c)!.getBoundingClientRect(), b = document.querySelector('.hint')!.getBoundingClientRect();
+    const devant = [0.05, 0.5, 0.95].flatMap((y) => [0.1, 0.5, 0.9].map((x) => document.elementFromPoint(r.x + r.width * x, r.y + r.height * y))).filter((e) => !e?.closest(c));
+    // Le détail n'apparaît qu'en cas d'échec : de quoi comprendre sans pouvoir rejouer la CI.
+    return devant.length ? { devant: devant.map((e) => e?.className ?? 'hors écran'), cible: [r.top, r.bottom], bulle: [b.top, b.bottom], y: scrollY, hauteurs: [innerHeight, document.documentElement.clientHeight, document.documentElement.scrollHeight] } : 'dégagé';
+  }, cible), cible).toBe('dégagé');
   await expect(page.locator('.hint')).toContainText('Touche Récolter');
   await degage('.act[data-act="cultiver"]');
   await page.click('.act[data-act="cultiver"]');

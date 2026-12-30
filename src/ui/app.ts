@@ -69,8 +69,10 @@ export class App {
   sigLife = '';
   /** génération où chaque bulle est apparue (voir expireHint) */
   hintShown: Record<string, number> = {};
-  /** bulle et mise en page pour lesquelles la cible a déjà été dégagée */
-  hintCleared = '';
+  /** bulle dont on garde la cible dégagée, jusqu'au premier geste du joueur (voir clearHintTarget) */
+  hintKept = '';
+  hintFree = false;
+  hintCheck = 0;
   sigTab = '';
   elTop!: HTMLElement;
   elLife!: HTMLElement;
@@ -134,6 +136,7 @@ export class App {
     document.body.classList.toggle('reduced-motion', this.s.settings.reducedMotion);
     this.applyTheme();
     window.addEventListener('keydown', (e) => this.onKey(e));
+    for (const ev of ['pointerdown', 'wheel', 'keydown']) window.addEventListener(ev, () => { this.hintFree = true; }, { passive: true });
   }
 
   /** Thème de couleur (0.6) : attribut `data-theme` de la page et couleur de la barre d'état du téléphone. */
@@ -167,7 +170,7 @@ export class App {
     this.renderNav();
     this.applyTabVisibility();
     this.sigTab = '';
-    this.hintCleared = '';
+    this.hintKept = '';
     // Rendu immédiat : la barre des sous-onglets du bas change sous le pouce, sans attendre l'image suivante.
     if (!this.elTab.hidden) { this.sigTab = this.sigTabNow(); this.renderTabPanel(); }
     if (this.desktop) this.elTab.scrollTop = 0; else window.scrollTo({ top: 0 });
@@ -240,7 +243,7 @@ export class App {
       if (se !== this.sigEcho) { this.sigEcho = se; this.bEcho.reset(); this.elEcho.replaceChildren(this.panelEchoes(this.bEcho)); }
       this.bEcho.run();
     }
-    this.applyHalo();
+    this.applyHalo(now);
   }
 
   // =========================================================================
@@ -384,7 +387,7 @@ export class App {
   }
 
   /** Halo du tuto : entoure les éléments que désigne la bulle en cours (TUTO-1). */
-  applyHalo() {
+  applyHalo(now: number) {
     tutoAutoDone(this.s);
     expireHint(this.s, this.layout, this.hintShown);
     const want = this.hint()?.halo ?? [];
@@ -392,20 +395,21 @@ export class App {
     const on = key ? new Set(document.querySelectorAll(key)) : new Set<Element>();
     for (const el of Array.from(document.querySelectorAll('.tuto-halo'))) if (!on.has(el)) el.classList.remove('tuto-halo');
     for (const el of on) el.classList.add('tuto-halo');
-    this.clearHintTarget();
+    this.clearHintTarget(now);
   }
 
   /** Sur un petit écran, la bulle collée en bas couvrait le bouton qu'elle désigne : on fait défiler jusqu'à le dégager (PREM-1). */
-  clearHintTarget() {
+  clearHintTarget(now: number) {
+    const id = this.hint()?.id ?? '';
+    if (id !== this.hintKept) { this.hintKept = id; this.hintFree = false; this.hintCheck = 0; }
+    // Revérifié tant que la page se met en place (barre du haut, polices), puis le joueur reste libre de défiler.
+    if (this.hintFree || this.elLife.hidden || now - this.hintCheck < 500) return;
     const bubble = this.elLife.querySelector('.hint'), target = this.elLife.querySelector<HTMLElement>('.tuto-halo');
-    if (!bubble || !target || this.elLife.hidden) return;
-    // Une fois par bulle et par mise en page (la barre du haut change de hauteur) : le joueur reste libre de défiler.
-    const key = [this.hint()?.id, this.elTop.offsetHeight, target.offsetTop].join('|');
-    if (key === this.hintCleared) return;
-    this.hintCleared = key;
+    if (!bubble || !target) return;
+    this.hintCheck = now;
     const top = bubble.getBoundingClientRect().top;
     if (target.getBoundingClientRect().bottom <= top) return;
-    target.style.scrollMarginBottom = `${innerHeight - top + 16}px`; // 16 : halo et glissement d'apparition
+    target.style.scrollMarginBottom = `${document.documentElement.clientHeight - top + 16}px`; // 16 : halo et glissement d'apparition
     target.scrollIntoView({ block: 'nearest', behavior: this.s.settings.reducedMotion ? 'auto' : 'smooth' });
   }
 
