@@ -163,6 +163,12 @@ p { margin: 6px 0; }
 .badge { --c: var(--violet); display: inline-flex; align-items: center; gap: 4px; padding: 2px 8px; border-radius: 8px; font-size: 0.75rem; background: rgba(255, 255, 255, 0.06); border: 1px solid var(--line); }
 .badge-voc { border-color: var(--c); color: var(--c); background: color-mix(in srgb, var(--c) 14%, transparent); font-weight: 600; }
 
+/* Prochain objectif : dans la ligne de titre des activités ; la zone tactile déborde de la ligne pour atteindre 44 px. */
+.acts-head { display: flex; align-items: center; justify-content: space-between; gap: 4px 10px; }
+.goal { position: relative; color: var(--muted); font-size: 0.8rem; font-weight: 600; text-align: right; font-variant-numeric: tabular-nums; }
+.goal::after { content: ''; position: absolute; inset: 50% -8px auto; height: 44px; transform: translateY(-50%); }
+.goal.ready { color: var(--gold); }
+
 /* --- Hint ----------------------------------------------------------------- */
 .hint { display: flex; gap: 10px; align-items: center; background: linear-gradient(90deg, rgba(179, 136, 255, 0.18), rgba(179, 136, 255, 0.05)); border: 1px solid rgba(179, 136, 255, 0.45); border-radius: var(--radius); padding: 10px 12px; animation: slideIn 0.4s ease; }
 .hint p { margin: 0; flex: 1; font-size: 0.88rem; }
