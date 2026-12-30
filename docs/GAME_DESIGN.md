@@ -1,4 +1,4 @@
-# Échos de Lignée — Game Design Document (0.7.3)
+# Échos de Lignée — Game Design Document (0.7.4)
 
 > *« Chaque héros ne vit qu'un instant… mais rien ne se perd. »*
 
@@ -134,6 +134,7 @@ Pour cadrer la 0.1, on a simulé un conseil avec les rôles clés d'un studio. C
 | **0.7.1 (sortie)** | **Compagnonnage** (second métier 50 % + 30 %, six paires, Héritage ×1,3 ou ×1,2, Écho renforcé) : `lab/design/BACKLOG-compagnonnage.md`, `lab/CHANGELOG-EQUILIBRAGE.md` COMP-1 à 3. Chantier ouvert : Récolter, vocation AFK et dominante (`lab/design/CHANTIER-recolter.md`). |
 | **0.7.2 (sortie)** | Crypte ancestrale à 3 niveaux, soit 5 emplacements d'Écho (`lab/CHANGELOG-EQUILIBRAGE.md`, CRYPTE-3). |
 | **0.7.3 (sortie)** | Onze des douze symboles du blason redessinés (le Croissant reste) ; la Patte d'ours devient l'Ours. |
+| **0.7.4 (sortie)** | Mise en page stable sur téléphone et tablette : la page garde sa largeur en pause et dans chaque onglet, l'âge reste sur une ligne. Aucun changement de règle. |
 | 0.8 | **Ère** : un méta-prestige qui réinitialise bâtiments et Échos contre des « Reliques » (des Échos légendaires permanents). |
 | 0.9 | Classement en ligne optionnel (backend léger) : il faudra alors une vérification côté serveur. |
 | 1.0 | Notifications push ; titres, hauts faits et mini-jeux de fin de partie (places réservées : `lab/design/SEUILS-inventaire.md` § 5). |
