@@ -107,7 +107,8 @@ p { margin: 6px 0; }
 .event-pill { --c: var(--gold); font-variant-numeric: tabular-nums; border: 1px solid var(--c); color: var(--c); border-radius: 999px; padding: 4px 10px; font-size: 0.75rem; font-weight: 600; white-space: nowrap; background: color-mix(in srgb, var(--c) 12%, transparent); animation: glow 2s ease-in-out infinite; overflow: hidden; text-overflow: ellipsis; max-width: 46vw; }
 
 /* --- Disposition --------------------------------------------------------- */
-.layout { padding: 12px 12px calc(var(--dock-h, calc(72px + var(--safe-b))) + 16px); max-width: 1320px; margin: 0 auto; }
+/* width : les marges auto annulent l'étirement flex de #app ; sans lui, la page se cale sur son contenu (plus étroite en pause). */
+.layout { width: 100%; padding: 12px 12px calc(var(--dock-h, calc(72px + var(--safe-b))) + 16px); max-width: 1320px; margin: 0 auto; }
 .panel { display: flex; flex-direction: column; gap: 12px; }
 .panel-tab > div { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
 .panel-tab > div > * { min-width: 0; }
@@ -192,7 +193,9 @@ p { margin: 6px 0; }
 .act-now { margin: 0 2px; min-height: 2.6em; }
 .timer-head { align-items: flex-start; }
 .timer-left { margin-top: 1px; }
-.timer-btns { flex: none; gap: 6px; }
+/* L'âge garde sa ligne : ce sont les boutons qui s'empilent s'ils manquent de place (pause avec « +30 s »). */
+.timer-v, .timer-left { white-space: nowrap; }
+.timer-btns { flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
 .btn-pause { min-width: 44px; }
 .timer .rec { margin-top: 2px; }
 
@@ -442,7 +445,7 @@ p { margin: 6px 0; }
   .res-row { order: 1; margin-top: 0; flex: 1; max-width: 720px; }
   .top-row .event-pill { order: 2; flex: 0 1 auto; max-width: 280px; }
   .top-meta { order: 3; margin-left: auto; }
-  .layout { flex: 1; min-height: 0; width: 100%; max-width: 1640px; margin: 0 auto; display: grid; grid-template-columns: minmax(330px, 410px) minmax(0, 1fr); gap: 16px; padding: 14px 20px 0; }
+  .layout { flex: 1; min-height: 0; max-width: 1640px; margin: 0 auto; display: grid; grid-template-columns: minmax(330px, 410px) minmax(0, 1fr); gap: 16px; padding: 14px 20px 0; }
   .layout[data-layout='three'] { grid-template-columns: minmax(320px, 390px) minmax(300px, 400px) minmax(0, 1fr); }
   .layout > .panel, .tab-col > .panel-tab { min-height: 0; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: thin; scrollbar-color: var(--line) transparent; padding: 0 4px 24px; margin: 0 -4px; }
   .tab-col { display: flex; flex-direction: column; min-height: 0; min-width: 0; }

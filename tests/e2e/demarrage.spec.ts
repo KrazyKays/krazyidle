@@ -48,3 +48,34 @@ test('?debug=1 affiche la version, les FPS et les erreurs, et copie le rapport',
   const rapport = await page.evaluate(() => navigator.clipboard.readText());
   expect(rapport).toMatch(/^Échos de Lignée \d+\.\d+\.\d+ · [0-9a-f]{7}\nAppareil : .+\nÉcran : \d+×\d+ @[\d.]+x\nErreurs \(1\) :\n- .*panne de test/);
 });
+
+test('la page garde la même largeur en jeu, en pause et dans chaque onglet', async ({ page }) => {
+  await fonder(page);
+  const verifier = async (etat: string) => {
+    const { gauche, largeur, ecran } = await page.evaluate(() => {
+      const r = document.querySelector('.layout')!.getBoundingClientRect();
+      return { gauche: r.left, largeur: r.width, ecran: document.documentElement.clientWidth };
+    });
+    expect({ gauche, largeur }, etat).toEqual({ gauche: 0, largeur: ecran });
+  };
+  await verifier('vie pas commencée');
+  await page.click('#panel-life .act[data-act="cultiver"]');
+  await expect(page.locator('.timer.paused')).toHaveCount(0);
+  await verifier('vie en cours');
+  await page.click('.btn-pause');
+  await expect(page.locator('.timer.paused')).toHaveCount(1);
+  await verifier('vie en pause');
+  // Avec le bouton « +30 s », les deux boutons écrasaient l'âge sur trois lignes.
+  await page.evaluate(() => { (window as unknown as { krazy: { state: { eclats: number } } }).krazy.state.eclats = 5; });
+  await expect(page.locator('.timer-btns .btn')).toHaveCount(2);
+  const lignes = await page.locator('.timer-v').evaluate((el) => {
+    const texte = document.createRange();
+    texte.selectNodeContents(el);
+    return new Set([...texte.getClientRects()].map((r) => r.top)).size;
+  });
+  expect(lignes, "lignes de l'âge").toBe(1);
+  for (const onglet of await page.locator('.tab').all()) {
+    await onglet.click();
+    await verifier(`onglet ${await onglet.getAttribute('data-tab')}`);
+  }
+});
