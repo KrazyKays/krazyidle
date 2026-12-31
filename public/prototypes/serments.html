@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Prototype : les Serments</title>
+<!-- PROTOTYPE JETABLE. Question : choisir un Serment à chaque naissance rend-il les vies différentes, et le choix de l'héritier intéressant ? -->
+<style>
+:root { --bg: #14111f; --card: #241e3b; --card2: #2d2649; --line: #3f3668; --text: #ece8f6; --muted: #b0a8cf; --gold: #f2c45a; --good: #69f0ae; --bad: #ff8593; color-scheme: dark; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; background: radial-gradient(900px 500px at 50% -10%, #2d2450, transparent 60%), var(--bg); color: var(--text); font: 16px/1.4 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif; -webkit-tap-highlight-color: transparent; }
+main { max-width: 520px; margin: 0 auto; padding: calc(12px + env(safe-area-inset-top)) 12px calc(24px + env(safe-area-inset-bottom)); }
+h1, h2 { font-family: Georgia, serif; color: var(--gold); line-height: 1.2; }
+h1 { font-size: 1.25rem; margin: 0; }
+h2 { font-size: 1.05rem; margin: 18px 0 8px; }
+p { margin: 4px 0; }
+.m { color: var(--muted); font-size: .88rem; }
+button { font: inherit; color: inherit; background: var(--card); border: 1px solid var(--line); border-radius: 14px; min-height: 44px; padding: 10px 12px; cursor: pointer; touch-action: manipulation; }
+button:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; }
+.pick { display: block; width: 100%; text-align: left; margin-bottom: 8px; }
+.pick[aria-pressed=true] { border-color: var(--gold); background: var(--card2); box-shadow: 0 0 0 1px var(--gold); }
+.row { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.gain { color: var(--gold); font-weight: 700; white-space: nowrap; }
+.atout { color: var(--good); font-size: .85rem; font-weight: 600; }
+.go { width: 100%; background: linear-gradient(#f2c45a, #c8902e); color: #2a1d05; font-weight: 700; border: 0; min-height: 52px; }
+.go:disabled { background: var(--card2); color: var(--muted); cursor: default; }
+.stick { position: sticky; bottom: 0; padding: 10px 0 calc(8px + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--bg) 30%); }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 16px; padding: 12px; margin: 10px 0; }
+.ok { border-color: var(--good); } .ko { border-color: var(--bad); } .ko .gain { color: var(--bad); }
+.bar { height: 10px; border-radius: 9px; background: #151022; overflow: hidden; margin: 4px 0 8px; }
+.bar i { display: block; height: 100%; background: var(--gold); }
+.ok .bar i { background: var(--good); }
+.res { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 10px 0; text-align: center; font-variant-numeric: tabular-nums; }
+.res div { background: var(--card); border-radius: 12px; padding: 6px 2px; }
+.act { display: flex; width: 100%; align-items: center; gap: 10px; margin-bottom: 8px; min-height: 56px; text-align: left; }
+.act[aria-pressed=true] { border-color: var(--gold); background: var(--card2); }
+.act b { flex: 1; } .act span { font-variant-numeric: tabular-nums; }
+.speeds { display: flex; gap: 6px; } .speeds button { flex: 1; } .speeds [aria-pressed=true] { border-color: var(--gold); }
+.big { font-size: 2rem; color: var(--gold); font-weight: 700; text-align: center; margin: 6px 0; }
+details { margin-top: 26px; border-top: 1px solid var(--line); padding-top: 10px; } summary { min-height: 44px; display: flex; align-items: center; }
+details button { width: 100%; margin-top: 8px; }
+a { color: var(--gold); display: inline-flex; min-height: 44px; align-items: center; }
+</style>
+</head>
+<body>
+<main>
+  <div class="row"><h1>Prototype : les Serments</h1><span class="m" id="gen"></span></div>
+  <p class="m" id="question">Question : un Serment à chaque naissance rend-il tes vies différentes, et le choix de l'héritier intéressant ?</p>
+  <div id="app"></div>
+  <details>
+    <summary>Scénarios et réglages du prototype</summary>
+    <p class="m">Rien n'est sauvegardé et ta vraie partie n'est pas touchée. Rendements, niveaux et Héritage viennent du jeu ; stocks de départ, bâtiments et Échos sont simplifiés.</p>
+    <button data-sc="debut">Nouvelle lignée</button>
+    <button data-sc="avance">Lignée avancée (génération 30)</button>
+    <button data-sc="impossible">Serment devenu impossible en cours de vie</button>
+    <button data-sc="penurie">Plus de Vivres : Commercer tourne à vide</button>
+    <p><a href="../">Retour au jeu</a></p>
+  </details>
+</main>
+<script>
+/* MODULE-DEBUT : logique pure, sans DOM, reprenable dans src/engine/ */
+const Serments = (() => {
+  const ACTS = {
+    cultiver: { name: 'Récolter', icon: '🌾', res: 'vivres', out: 1.92 },
+    commercer: { name: 'Commercer', icon: '⚖️', res: 'or', out: 1.58, need: 'vivres' },
+    etudier: { name: 'Étudier', icon: '📖', res: 'savoir', out: 0.76, need: 'or' },
+    mediter: { name: 'Méditer', icon: '🕯️', res: 'essence', out: 0.127 },
+  };
+  const IDS = Object.keys(ACTS);
+  const RES = { vivres: { icon: '🌾', name: 'Vivres', v: 1 }, or: { icon: '🪙', name: 'Or', v: 2 }, savoir: { icon: '📜', name: 'Savoir', v: 8 }, essence: { icon: '✨', name: 'Essence', v: 20 } };
+  const TRAITS = {
+    main_verte: { name: 'Main verte', icon: '🌿', desc: 'Récolter +40 %', act: 'cultiver' },
+    langue: { name: 'Langue d\'argent', icon: '🗣️', desc: 'Commercer +40 %', act: 'commercer' },
+    rat: { name: 'Rat de bibliothèque', icon: '🐭', desc: 'Étudier +40 %', act: 'etudier' },
+    calme: { name: 'Âme calme', icon: '🍃', desc: 'Méditer +40 %', act: 'mediter' },
+    robuste: { name: 'Robuste', icon: '💪', desc: 'Vie +8 s', life: 8 },
+    curieux: { name: 'Esprit curieux', icon: '🔍', desc: 'Expérience +25 %', xp: 0.25 },
+    maladroit: { name: 'Mains maladroites', icon: '🤕', desc: 'Production −10 %', all: -0.1 },
+  };
+  const NAMES = ['Aliénor', 'Bertrand', 'Clovis', 'Domitille', 'Gauvain', 'Héloïse', 'Isaure', 'Mahaut', 'Perceval', 'Roland', 'Sibylle', 'Tristan', 'Viviane', 'Yvain'];
+  const RANKS = [{ name: 'Modeste', mult: 1.25, min: 1 }, { name: 'Noble', mult: 1.6, min: 2 }, { name: 'Héroïque', mult: 2.2, min: 4 }];
+
+  // --- Hasard à graine (l'état contient la graine)
+  const rnd = (s) => { s.seed = (s.seed + 0x6D2B79F5) | 0; let t = Math.imul(s.seed ^ (s.seed >>> 15), 1 | s.seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const pick = (s, a) => a[Math.floor(rnd(s) * a.length)];
+
+  // --- Vie
+  const skill = (l) => 1 + 0.25 * l + 0.01 * l * l;
+  const xpNext = (l) => 5 * Math.pow(1.3, l);
+  const sum = (h, k) => h.traits.reduce((a, t) => a + (TRAITS[t][k] || 0), 0);
+  function power(h, lvl, a) {
+    const gift = h.traits.filter((t) => TRAITS[t].act === a).length * 0.4;
+    return skill(lvl) * Math.max(0.1, 1 + sum(h, 'all') + gift) * (h.voc && h.voc.act === a ? 1 + 0.2 * h.voc.tier : 1);
+  }
+  const newLife = (h, dur) => ({ t: 0, dur, act: null, lvl: zero(IDS), xp: zero(IDS), time: zero(IDS), made: zero(Object.keys(RES)), value: 0, start: null, last: null });
+  const zero = (ks) => Object.fromEntries(ks.map((k) => [k, 0]));
+  const baseDur = (s) => 60 + (s.gen >= 30 ? 20 : 0);
+  const lifeDur = (s, h) => baseDur(s) + sum(h, 'life');
+
+  function step(s, dt) {
+    const l = s.life, h = s.hero, a = l.act;
+    dt = Math.min(dt, l.dur - l.t);
+    const d = ACTS[a], p = power(h, l.lvl[a], a);
+    let frac = 1;
+    if (d.need) { frac = Math.min(1, s.stock[d.need] / (p * dt)); s.stock[d.need] = Math.max(0, s.stock[d.need] - p * dt * frac); }
+    const amt = d.out * s.mult * p * frac * dt;
+    s.stock[d.res] += amt; l.made[d.res] += amt; l.value += amt * RES[d.res].v;
+    l.xp[a] += dt * (1 + sum(h, 'xp')) * (0.25 + 0.75 * frac);
+    while (l.xp[a] >= xpNext(l.lvl[a])) { l.xp[a] -= xpNext(l.lvl[a]); l.lvl[a]++; }
+    l.time[a] += dt;
+    // Débuts et fins de vie : seul le premier et le dernier quart sont suivis.
+    const q = l.dur / 4;
+    if (l.t < q) l.start = { ...(l.start || {}), [a]: ((l.start || {})[a] || 0) + dt };
+    if (l.t >= l.dur - q) l.last = { ...(l.last || {}), [a]: ((l.last || {})[a] || 0) + dt };
+    l.t += dt;
+  }
+
+  /** Ce qu'un héros sans don ferait en consacrant `share` de sa vie à une activité : les objectifs suivent la lignée. */
+  function neutral(s, a, share) {
+    let lvl = 0, xp = 0, out = 0;
+    for (let t = 0; t < baseDur(s) * share; t++) { out += ACTS[a].out * s.mult * skill(lvl); xp++; while (xp >= xpNext(lvl)) { xp -= xpNext(lvl); lvl++; } }
+    const r = out >= 100 ? 10 : out >= 20 ? 5 : 1;
+    return Math.max(1, Math.round(out / r) * r);
+  }
+
+  // --- Serments : `goals` rend l'avancement ; `lost` = plus possible (ou déjà rompu) ; `end` = jugé à la mort.
+  const pct = (l, a) => l.time[a] / l.dur;
+  const best = (l) => [...IDS].sort((a, b) => l.time[b] - l.time[a]);
+  const amount = (l, r, need) => ({ label: `${RES[r].icon} ${RES[r].name}`, have: Math.floor(l.made[r]), need, unit: '' });
+  const xpFor = (lvl) => { let x = 0; for (let k = 0; k < lvl; k++) x += xpNext(k); return x; };
+  /** Atteindre un niveau dans plusieurs métiers (les plus avancés d'abord) : `lvls` du plus haut au plus bas. */
+  const levels = (l, h, lvls) => {
+    const xp = (a) => xpFor(l.lvl[a]) + l.xp[a], by = [...IDS].sort((a, b) => xp(b) - xp(a));
+    const miss = lvls.reduce((x, n, k) => x + Math.max(0, xpFor(n) - xp(by[k])), 0);
+    const lost = miss > (l.dur - l.t) * (1 + sum(h, 'xp')) + 1;
+    return lvls.map((n, k) => ({ label: `${ACTS[by[k]].icon} ${ACTS[by[k]].name}`, have: Math.min(n, l.lvl[by[k]] + l.xp[by[k]] / xpNext(l.lvl[by[k]])), need: n, unit: '', pre: 'niv. ', lost }));
+  };
+  const OATHS = [
+    { id: 'grenier', rank: 0, icon: '🌾', name: 'Remplir les greniers', acts: ['cultiver'], n: (s) => neutral(s, 'cultiver', 0.85), text: (n) => `Produire ${n} Vivres`, goals: (l, n) => [amount(l, 'vivres', n)] },
+    { id: 'rupture', rank: 0, icon: '🍂', name: 'Rompre avec le passé', acts: [], ok: (s) => !!s.parent, n: (s) => s.parent.act, text: (n) => `Passer la moitié de sa vie hors du métier de son parent (${ACTS[n].name})`, goals: (l, n) => { const x = IDS.reduce((t, a) => t + (a === n ? 0 : l.time[a]), 0) / l.dur; return [{ label: 'Autres métiers', have: Math.round(100 * x), need: 50, unit: ' %', lost: x + (l.dur - l.t) / l.dur < 0.5 }]; } },
+    { id: 'retour', rank: 0, icon: '🌅', name: 'Mourir aux champs', acts: ['cultiver'], text: () => 'Passer tout le dernier quart de sa vie à Récolter', goals: (l) => { const q = l.dur / 4, x = ((l.last || {}).cultiver || 0), past = Math.max(0, l.t - (l.dur - q)); return [{ label: 'Dernier quart', have: Math.round(100 * x / q), need: 95, unit: ' %', lost: past - x > q * 0.05 + 0.01 }]; } },
+    { id: 'trois', rank: 1, icon: '🎭', name: 'Toucher à tout', acts: [], gifts: ['curieux', 'robuste'], n: (s) => baseDur(s) > 70 ? 4 : 3, text: (n) => `Atteindre le niveau ${n} dans trois métiers`, goals: (l, n, h) => levels(l, h, [n, n, n]) },
+    { id: 'bourse', rank: 1, icon: '🪙', name: 'Faire fortune', acts: ['commercer', 'cultiver'], n: (s) => neutral(s, 'commercer', 0.85), text: (n) => `Produire ${n} Or`, goals: (l, n) => [amount(l, 'or', n)] },
+    { id: 'lettre', rank: 1, icon: '📜', name: 'Laisser une œuvre', acts: ['etudier', 'commercer'], n: (s) => neutral(s, 'etudier', 0.75), text: (n) => `Produire ${n} Savoir`, goals: (l, n) => [amount(l, 'savoir', n)] },
+    { id: 'ascete', rank: 1, icon: '🕯️', name: 'Vivre en ascète', acts: ['mediter'], end: true, n: (s) => neutral(s, 'mediter', 0.85), text: (n) => `Produire ${n} Essence, sans jamais Commercer`, goals: (l, n) => [amount(l, 'essence', n), { label: 'Sans Commercer', have: l.time.commercer > 0 ? 0 : 1, need: 1, unit: '', lost: l.time.commercer > 0 }] },
+    { id: 'quatre', rank: 2, icon: '🌟', name: 'Tout connaître', acts: [], gifts: ['curieux', 'robuste'], n: (s) => baseDur(s) > 70 ? [4, 3, 3, 2] : [4, 2, 2, 2], text: (n) => `Pratiquer les quatre métiers : niveaux ${n[0]}, ${n[1]}, ${n[2]} et ${n[3]}, dans l'ordre de ton choix`, goals: (l, n, h) => levels(l, h, n) },
+    { id: 'depasser', rank: 2, icon: '👑', name: 'Surpasser son parent', acts: [], ok: (s) => !!s.parent, n: (s) => Math.ceil(s.parent.value * 1.3), text: (n) => `Produire une valeur de ${n}, soit 1,3 fois celle de son parent`, goals: (l, n) => [{ label: 'Valeur', have: Math.floor(l.value), need: n, unit: '' }] },
+    { id: 'sage', rank: 2, icon: '🔮', name: 'Devenir un sage', acts: ['etudier', 'mediter'], n: (s) => [neutral(s, 'etudier', 0.5), neutral(s, 'mediter', 0.5)], text: (n) => `Produire ${n[0]} Savoir et ${n[1]} Essence`, goals: (l, n) => [amount(l, 'savoir', n[0]), amount(l, 'essence', n[1])] },
+  ];
+  const DEF = Object.fromEntries(OATHS.map((o) => [o.id, o]));
+
+  function status(s) {
+    if (!s.oath) return null;
+    const d = DEF[s.oath.id], goals = d.goals(s.life, s.oath.n, s.hero);
+    const done = goals.every((g) => g.have >= g.need) && (!d.end || s.life.t >= s.life.dur);
+    return { goals, state: s.oath.kept || done ? 'tenu' : goals.some((g) => g.lost && g.have < g.need) || s.life.t >= s.life.dur ? 'rompu' : 'en cours' };
+  }
+
+  // --- Naissance
+  function birth(s) {
+    const taken = new Set();
+    s.heirs = [0, 1, 2].map(() => {
+      let name; do name = pick(s, NAMES); while (taken.has(name)); taken.add(name);
+      const traits = (s.hero ? s.hero.traits.filter(() => rnd(s) < 0.5) : []);
+      for (let k = 0; k < (rnd(s) < 0.4 ? 2 : 1); k++) { const t = pick(s, Object.keys(TRAITS)); if (!traits.includes(t)) traits.push(t); }
+      return { name, traits: traits.slice(0, 3), voc: s.parent && s.parent.voc && rnd(s) < 0.6 ? { ...s.parent.voc } : null };
+    });
+    s.offers = [0, 1, 2].map((rank) => {
+      const pool = OATHS.filter((o) => o.rank === rank && (!o.ok || o.ok(s)) && !(s.seen || []).includes(o.id));
+      const o = pick(s, pool);
+      return { id: o.id, n: o.n ? o.n(s) : null };
+    });
+    s.seen = s.offers.map((o) => o.id);
+    s.life = null; s.oath = null; s.phase = 'naissance';
+  }
+
+  function create(kind = 'debut', seed = 1) {
+    const adv = kind === 'avance';
+    const s = { gen: adv ? 30 : 1, mult: adv ? 6 : 1.25, seed, stock: { vivres: adv ? 2000 : 60, or: adv ? 1500 : 40, savoir: 0, essence: 0 }, hero: null, parent: null, total: 0, base: 0, lives: 0, kept: 0, sworn: 0, err: '' };
+    if (adv) s.parent = { act: 'cultiver', value: 3200, voc: { act: 'cultiver', tier: 3 } };
+    birth(s);
+    return s;
+  }
+
+  const legacy = (l) => Math.floor(Math.cbrt(l.value / 20));
+  const bonus = (base, rank) => Math.max(RANKS[rank].min, Math.round(base * (RANKS[rank].mult - 1)));
+
+  /** (état, action) => état. Une action interdite rend l'état inchangé, avec `err`. */
+  function act(prev, a) {
+    const s = structuredClone(prev);
+    s.err = '';
+    if (a.type === 'naitre') {
+      if (s.phase !== 'naissance' || !s.heirs[a.heir] || (a.oath !== null && !s.offers[a.oath])) return { ...prev, err: 'Choisis un héritier.' };
+      s.hero = s.heirs[a.heir]; s.oath = a.oath === null ? null : { ...s.offers[a.oath], kept: false };
+      s.life = newLife(s.hero, lifeDur(s, s.hero)); s.phase = 'vie';
+    } else if (a.type === 'activite') {
+      if (s.phase !== 'vie' || !ACTS[a.act]) return { ...prev, err: 'Aucune vie en cours.' };
+      s.life.act = a.act;
+    } else if (a.type === 'temps') {
+      if (s.phase !== 'vie' || !s.life.act) return prev;
+      for (let left = a.dt; left > 1e-9 && s.life.t < s.life.dur - 1e-9; left -= 0.1) step(s, Math.min(0.1, left));
+      const st = status(s);
+      if (st && st.state === 'tenu') s.oath.kept = true;
+      if (s.life.t >= s.life.dur - 1e-9) {
+        s.life.t = s.life.dur;
+        const main = best(s.life)[0], base = legacy(s.life), kept = !!s.oath && status(s).state === 'tenu';
+        const plus = kept ? bonus(base, DEF[s.oath.id].rank) : 0;
+        const h = s.hero, voc = pct(s.life, main) >= 0.5 ? { act: main, tier: h.voc && h.voc.act === main ? Math.min(10, h.voc.tier + 1) : 1 } : h.voc && h.voc.tier > 1 ? { ...h.voc, tier: h.voc.tier - 1 } : null;
+        s.result = { base, plus, kept, voc };
+        s.parent = { act: main, value: s.life.value, voc };
+        s.total += base + plus; s.base += base; s.lives++; s.sworn += s.oath ? 1 : 0; s.kept += kept ? 1 : 0; s.phase = 'mort';
+      }
+    } else if (a.type === 'releve') {
+      if (s.phase !== 'mort') return { ...prev, err: 'La vie n\'est pas finie.' };
+      s.gen++; s.mult *= 1.04; birth(s);
+    }
+    return s;
+  }
+  /** Un don ou une vocation de l'héritier sert-il ce Serment ? */
+  const helps = (h, id) => DEF[id].acts.some((x) => (h.voc && h.voc.act === x) || h.traits.some((t) => TRAITS[t].act === x)) || h.traits.some((t) => (DEF[id].gifts || []).includes(t));
+  const rate = (s, a) => { const p = power(s.hero, s.life.lvl[a], a); return { plus: ACTS[a].out * s.mult * p, moins: ACTS[a].need ? p : 0, vide: !!ACTS[a].need && s.stock[ACTS[a].need] < 0.5 }; };
+  return { ACTS, RES, TRAITS, RANKS, DEF, create, act, status, helps, rate, bonus };
+})();
+/* MODULE-FIN */
+
+const { ACTS, RES, TRAITS, RANKS, DEF } = Serments;
+const $app = document.getElementById('app');
+let s = Serments.create('debut', Date.now() & 0xffff), heir = null, oath = null, speed = 2, live = null;
+const el = (tag, attrs = {}, ...kids) => { const e = document.createElement(tag); for (const [k, v] of Object.entries(attrs)) if (k.startsWith('on')) e.addEventListener(k.slice(2), v); else if (v !== false && v != null) e.setAttribute(k, v); e.append(...kids.flat().filter((k) => k !== null && k !== false)); return e; };
+const num = (x) => x >= 1000 ? Math.round(x).toLocaleString('fr-FR') : x >= 10 ? String(Math.floor(x)) : x.toFixed(1).replace('.', ',').replace(',0', '');
+const vocText = (v) => v ? `Vocation : ${ACTS[v.act].icon} ${ACTS[v.act].name}, rang ${v.tier}` : 'Sans vocation';
+const send = (a) => { const before = s.phase; s = Serments.act(s, a); if (s.phase !== before || a.type !== 'temps') draw(); };
+
+function draw() {
+  document.getElementById('gen').textContent = `Génération ${s.gen}`;
+  document.getElementById('question').hidden = s.phase !== 'naissance' || s.lives > 0;
+  live = null;
+  $app.replaceChildren(...(s.phase === 'naissance' ? birthView() : s.phase === 'vie' ? lifeView() : deathView()));
+}
+
+function birthView() {
+  const offers = [...s.offers.map((o, i) => ({ o, i })), { o: null, i: null }];
+  return [
+    el('h2', {}, '1. Quel Serment pour cette vie ?'),
+    ...offers.map(({ o, i }) => {
+      if (!o) return el('button', { class: 'pick', 'aria-pressed': String(oath === null), onclick: () => { oath = null; draw(); } }, el('b', {}, 'Vivre sans Serment'), el('div', { class: 'm' }, 'Une vie libre, sans bonus.'));
+      const d = DEF[o.id], r = RANKS[d.rank];
+      return el('button', { class: 'pick', 'aria-pressed': String(oath === i), onclick: () => { oath = i; draw(); } },
+        el('div', { class: 'row' }, el('b', {}, `${d.icon} ${d.name}`), el('span', { class: 'gain' }, `⚜️ ×${String(r.mult).replace('.', ',')}`)),
+        el('div', {}, d.text(o.n)), el('div', { class: 'm' }, `${r.name} · au moins +${r.min} ⚜️ s'il est tenu`));
+    }),
+    el('h2', {}, '2. Qui le portera ?'),
+    ...s.heirs.map((h, i) => el('button', { class: 'pick', 'aria-pressed': String(heir === i), onclick: () => { heir = i; draw(); } },
+      el('div', { class: 'row' }, el('b', {}, h.name), oath !== null && Serments.helps(h, s.offers[oath].id) ? el('span', { class: 'atout' }, '✔ un atout pour ce Serment') : null),
+      el('div', { class: 'm' }, vocText(h.voc)),
+      ...h.traits.map((t) => el('div', {}, `${TRAITS[t].icon} ${TRAITS[t].name} : ${TRAITS[t].desc}`)))),
+    el('div', { class: 'stick' }, el('button', { class: 'go', disabled: heir === null ? '' : null, onclick: () => { const h = heir, o = oath; heir = null; oath = null; send({ type: 'naitre', heir: h, oath: o }); scrollTo(0, 0); } }, heir === null ? 'Choisis un héritier' : oath === null ? 'Commencer sa vie, sans Serment' : 'Prêter Serment et commencer')),
+  ];
+}
+
+function lifeView() {
+  const age = el('b'), bar = el('i'), oathBox = el('div', { class: 'card' });
+  const res = Object.keys(RES).map((r) => { const v = el('b'); return { r, v, box: el('div', { title: RES[r].name }, `${RES[r].icon} `, v) }; });
+  const acts = Object.keys(ACTS).map((a) => { const v = el('span'); return { a, v, b: el('button', { class: 'act', 'data-act': a, onclick: () => send({ type: 'activite', act: a }) }, ACTS[a].icon, el('b', {}, ACTS[a].name), v) }; });
+  live = () => {
+    const l = s.life;
+    age.textContent = l.act ? `${Math.floor(l.t)} / ${l.dur} ans` : 'Choisis une activité';
+    bar.style.width = `${100 * l.t / l.dur}%`;
+    for (const x of res) x.v.textContent = num(s.stock[x.r]);
+    for (const x of acts) { const r = Serments.rate(s, x.a); x.v.textContent = r.vide ? `manque de ${RES[ACTS[x.a].need].icon}` : `+${num(r.plus)} ${RES[ACTS[x.a].res].icon}/s${r.moins ? ` −${num(r.moins)} ${RES[ACTS[x.a].need].icon}` : ''}`; x.b.setAttribute('aria-pressed', String(l.act === x.a)); }
+    const st = Serments.status(s);
+    if (!st) { oathBox.replaceChildren(el('span', { class: 'm' }, 'Vie libre, sans Serment.')); return; }
+    const d = DEF[s.oath.id];
+    oathBox.className = `card ${st.state === 'tenu' ? 'ok' : st.state === 'rompu' ? 'ko' : ''}`;
+    oathBox.replaceChildren(
+      el('div', { class: 'row' }, el('b', {}, `${d.icon} ${d.name}`), el('span', { class: 'gain' }, st.state === 'tenu' ? '✔ Tenu' : st.state === 'rompu' ? '✖ Rompu' : `×${String(RANKS[d.rank].mult).replace('.', ',')}`)),
+      el('p', { class: 'm' }, st.state === 'rompu' ? 'Plus possible dans cette vie. Aucune pénalité : vis comme tu veux.' : d.text(s.oath.n)),
+      ...(st.state === 'rompu' ? [] : st.goals.flatMap((g) => [el('div', { class: 'row m' }, el('span', {}, g.label), el('span', {}, g.need === 1 ? (g.have ? '✔' : '✖') : `${g.pre || ''}${g.pre ? Math.floor(g.have) : num(Math.min(g.have, g.need))} / ${num(g.need)}${g.unit}`)), g.need === 1 ? null : el('div', { class: 'bar' }, el('i', { style: `width:${Math.min(100, 100 * g.have / g.need)}%` }))])));
+  };
+  const out = [
+    el('div', { class: 'card' }, el('div', { class: 'row' }, el('b', {}, s.hero.name), age), el('div', { class: 'bar' }, bar), el('div', { class: 'm' }, [vocText(s.hero.voc), ...s.hero.traits.map((t) => `${TRAITS[t].icon} ${TRAITS[t].desc}`)].join(' · '))),
+    oathBox, el('div', { class: 'res' }, res.map((x) => x.box)), ...acts.map((x) => x.b),
+    el('div', { class: 'speeds', role: 'group', 'aria-label': 'Vitesse' }, [1, 2, 4].map((v) => el('button', { 'aria-pressed': String(speed === v), onclick: () => { speed = v; draw(); } }, `×${v}`))),
+  ];
+  live();
+  return out;
+}
+
+function deathView() {
+  const r = s.result, d = s.oath && DEF[s.oath.id];
+  return [
+    el('div', { class: `card ${r.kept ? 'ok' : ''}`, style: 'text-align:center' },
+      el('h2', { style: 'margin-top:4px' }, `${s.hero.name} s'éteint`),
+      d ? el('p', {}, r.kept ? `${d.icon} Serment tenu : ${d.name}` : `${d.icon} Serment non tenu : ${d.name}`) : el('p', { class: 'm' }, 'Une vie sans Serment.'),
+      el('div', { class: 'big' }, `+${r.base + r.plus} ⚜️`),
+      el('p', { class: 'm' }, r.plus ? `${r.base} pour sa vie, ${r.plus} pour son Serment` : 'pour sa vie'),
+      el('p', { class: 'm' }, r.voc ? `Transmet peut-être : ${ACTS[r.voc.act].icon} ${ACTS[r.voc.act].name}, rang ${r.voc.tier}` : 'Aucune vocation à transmettre')),
+    el('div', { class: 'card' }, el('div', { class: 'row' }, el('span', {}, 'Serments tenus'), el('b', {}, `${s.kept} sur ${s.sworn}`)), el('div', { class: 'row' }, el('span', {}, 'Héritage de la lignée'), el('b', {}, `${s.total} ⚜️`)), el('div', { class: 'row m' }, el('span', {}, 'dont grâce aux Serments'), el('span', {}, `${s.total - s.base} ⚜️`))),
+    s.lives >= 5 ? el('div', { class: 'card' }, el('b', {}, 'Tu as vécu assez de vies pour juger :'), el('p', {}, '• As-tu changé d\'héritier à cause d\'un Serment ?'), el('p', {}, '• As-tu joué différemment d\'une vie à l\'autre ?'), el('p', {}, '• Était-ce une envie, ou une corvée ?')) : null,
+    el('button', { class: 'go', onclick: () => { send({ type: 'releve' }); scrollTo(0, 0); } }, 'Naissance suivante'),
+  ].filter(Boolean);
+}
+
+for (const b of document.querySelectorAll('[data-sc]')) b.addEventListener('click', () => {
+  const k = b.dataset.sc;
+  s = Serments.create(k, Date.now() & 0xffff); heir = null; oath = null;
+  if (k === 'impossible') { s.offers[1] = { id: 'trois', n: 3 }; s = Serments.act(s, { type: 'naitre', heir: 0, oath: 1 }); s = Serments.act(s, { type: 'activite', act: 'cultiver' }); s = Serments.act(s, { type: 'temps', dt: s.life.dur * 0.55 }); }
+  if (k === 'penurie') { s.stock.vivres = 0; s.offers[1] = { id: 'bourse', n: 40 }; s = Serments.act(s, { type: 'naitre', heir: 0, oath: 1 }); }
+  draw(); scrollTo(0, 0);
+});
+
+let last = performance.now();
+function loop(now) {
+  const dt = Math.min(0.25, (now - last) / 1000); last = now;
+  if (s.phase === 'vie' && s.life.act) { send({ type: 'temps', dt: dt * speed }); if (live) live(); }
+  requestAnimationFrame(loop);
+}
+draw();
+requestAnimationFrame(loop);
+</script>
+</body>
+</html>

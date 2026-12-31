@@ -1464,6 +1464,31 @@ describe('Service worker — origine partagée avec d\'autres jeux (krazykays.gi
   });
 });
 
+describe('Service worker — page hors ligne', () => {
+  test('visiter un prototype ne remplace pas le jeu gardé pour le mode hors ligne', async () => {
+    const { readFileSync } = await import('node:fs');
+    const { runInNewContext } = await import('node:vm');
+    const ecoute: Record<string, (e: unknown) => void> = {};
+    const gardees: string[] = [];
+    const cache = { put: (cle: string) => { gardees.push(cle); } };
+    runInNewContext(readFileSync('public/sw.js', 'utf8'), {
+      self: { addEventListener: (type: string, f: (e: unknown) => void) => { ecoute[type] = f; } },
+      caches: { open: () => Promise.resolve(cache), match: () => Promise.resolve(undefined) },
+      fetch: () => Promise.resolve({ clone: () => ({}) }),
+      location: { origin: 'https://krazykays.github.io' },
+      URL,
+    });
+    const visiter = async (url: string) => {
+      ecoute.fetch({ request: { method: 'GET', mode: 'navigate', url }, respondWith: () => {} });
+      await new Promise((r) => { setTimeout(r); });
+    };
+    await visiter('https://krazykays.github.io/krazyidle/prototypes/serments.html');
+    expect(gardees).toEqual([]);
+    await visiter('https://krazykays.github.io/krazyidle/');
+    expect(gardees).toEqual(['./index.html']);
+  });
+});
+
 describe('PREM — premières minutes (0.7.5)', () => {
   test('PREM-2 : une bulle ignorée se ferme après une vie entière et laisse passer la suivante', async () => {
     const { currentHint, expireHint } = await import('../../src/ui/tuto');
