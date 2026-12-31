@@ -12,6 +12,8 @@ self.addEventListener('fetch', (e) => {
   const req = e.request;
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
+  // Les prototypes ne doivent pas prendre la place du jeu dans la page hors ligne.
+  if (url.pathname.includes('/prototypes/')) return;
   if (req.mode === 'navigate') {
     // réseau d'abord pour toujours obtenir la dernière version
     e.respondWith(fetch(req).then((res) => { const copy = res.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)); return res; }).catch(() => caches.match('./index.html')));
